@@ -277,6 +277,18 @@ details.answer[open] .body { padding-top: 14px; }
 footer { margin-top: 34px; color: var(--faint); font-size: .82rem; line-height: 1.55; text-align: center; }
 footer kbd { font-family: var(--f-mono); font-size: .75em; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--hair-2); background: rgba(255,255,255,.06); }
 
+/* Home tiles */
+.tiles { display: grid; gap: 14px; margin: 18px 0 16px; }
+.tile { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border-radius: var(--r-card); padding: 20px 20px 18px; box-shadow: 0 24px 40px -18px rgba(0,0,0,.6); transition: transform .15s var(--ease); position: relative; }
+.tile:active { transform: scale(.98); }
+.tile-k { display: block; font-family: var(--f-mono); font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--green-deep); }
+.tile-t { display: block; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 10vw, 3rem); line-height: .9; margin: 8px 0 8px; }
+.tile-t em { font-style: normal; color: var(--green); }
+.tile-d { display: block; color: var(--ink-dim); font-size: 1.02rem; line-height: 1.4; }
+.tile-go { display: inline-flex; align-items: center; margin-top: 14px; min-height: 48px; padding: 0 22px; border-radius: 14px; background: var(--green); color: #fff; font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; letter-spacing: .05em; }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin: -4px 0 10px -4px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid var(--hair-2); color: var(--text); text-decoration: none; font-weight: 600; }
+.deck { margin-top: 16px; }
+
 @media (max-width: 400px) {
   .panel { padding: 18px 14px; }
   .filters { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
@@ -318,26 +330,38 @@ footer kbd { font-family: var(--f-mono); font-size: .75em; padding: 2px 6px; bor
     <div class="course">BIOL 2302 · A&amp;P II<br>SI study game</div>
   </header>
 
-  <button class="panel interview" id="interviewBtn" aria-pressed="false" style="margin-top:16px">
-    <span class="txt">
-      <b>Interview mode</b>
-      <small id="interviewSub">Off: full decks. Turn on for a 5-minute demo (4 Taboo cards + 1 patient).</small>
-    </span>
-    <span class="sw" aria-hidden="true"></span>
-  </button>
-
-  <div class="hero">
-    <div class="kicker">Mean Green review · Marieb &amp; Hoehn</div>
-    <h1 class="display">Say it <em>without</em> saying it.</h1>
-    <p class="lede">Two decks for group review: describe terms without the obvious words, then work out a patient's diagnosis with yes/no questions.</p>
-    <nav class="jump" aria-label="Jump to deck">
-      <a href="#taboo">A&amp;P Taboo</a>
-      <a href="#diagnose">Diagnose</a>
+  <div id="home" class="home">
+    <div class="hero">
+      <div class="kicker">Mean Green review · Marieb &amp; Hoehn</div>
+      <h1 class="display">Say it <em>without</em> saying it.</h1>
+      <p class="lede">Pick a game to start.</p>
+    </div>
+    <nav class="tiles" aria-label="Choose a game">
+      <a class="tile" href="#taboo">
+        <span class="tile-k">Game 1 · <span data-n="taboo"></span></span>
+        <span class="tile-t">A&amp;P <em>Taboo</em></span>
+        <span class="tile-d">Describe the term without saying the banned words.</span>
+        <span class="tile-go">Play ›</span>
+      </a>
+      <a class="tile" href="#diagnose">
+        <span class="tile-k">Game 2 · <span data-n="diagnose"></span></span>
+        <span class="tile-t">Diagnose the <em>Patient</em></span>
+        <span class="tile-d">Ask yes/no questions until you crack the case.</span>
+        <span class="tile-go">Play ›</span>
+      </a>
     </nav>
+    <button class="panel interview" id="interviewBtn" aria-pressed="false">
+      <span class="txt">
+        <b>Interview mode</b>
+        <small id="interviewSub">Off: full decks. Turn on for a 5-minute demo (4 Taboo cards + 1 patient).</small>
+      </span>
+      <span class="sw" aria-hidden="true"></span>
+    </button>
   </div>
 
   <!-- ================= TABOO ================= -->
-  <section class="deck panel" id="taboo" aria-labelledby="tabooTitle">
+  <section class="deck panel" id="taboo" hidden aria-labelledby="tabooTitle">
+    <a class="back" href="#home">‹ All games</a>
     <div class="deck-head">
       <div>
         <div class="kicker">Deck 1</div>
@@ -368,7 +392,8 @@ footer kbd { font-family: var(--f-mono); font-size: .75em; padding: 2px 6px; bor
   </section>
 
   <!-- ================= DIAGNOSE ================= -->
-  <section class="deck panel" id="diagnose" aria-labelledby="dxTitle">
+  <section class="deck panel" id="diagnose" hidden aria-labelledby="dxTitle">
+    <a class="back" href="#home">‹ All games</a>
     <div class="deck-head">
       <div>
         <div class="kicker">Deck 2</div>
@@ -1082,12 +1107,28 @@ function applyInterview() {
     ? "On: 4 Taboo cards + 1 patient. About 2½ minutes each, 5 minutes total."
     : "Off: full decks. Turn on for a 5-minute demo (4 Taboo cards + 1 patient).";
   decks.forEach(d => { d.pause(); d.base = 150; d.left = 150; d.drawTime(); d.filter = "All"; d.rebuild(); });
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const n = decks.find(d => d.id === el.dataset.n).order.length;
+    el.textContent = el.dataset.n === "taboo" ? `${n} cards` : `${n} patient${n === 1 ? "" : "s"}`;
+  });
 }
 $("#interviewBtn").addEventListener("click", () => {
   interview = !interview; store("ap2-interview", interview ? "1" : "0");
   applyInterview(); toast(interview ? "Interview mode on" : "Interview mode off");
 });
 applyInterview();
+
+/* simple router: #taboo / #diagnose show one game, anything else shows the home page */
+function route() {
+  const id = location.hash.slice(1);
+  const d = decks.find(x => x.id === id);
+  $("#home").hidden = !!d;
+  decks.forEach(x => { x.root.hidden = x !== d; if (x !== d) x.pause(); });
+  if (d) d.render(0);
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
 
 /* keyboard: arrows move whichever deck is most on screen */
 function visibleDeck() {
