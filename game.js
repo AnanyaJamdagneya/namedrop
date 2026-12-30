@@ -176,7 +176,7 @@
     </div>`;
   };
 
-  // Hindi/Telugu/Gujarati cards carry a second big line (the English spelling), so pin the tear line
+  // Hindi/Telugu/Kannada/Gujarati cards carry a second big line (the English spelling), so pin the tear line
   // and side notches halfway into the gap above the clue instead of at a fixed 62%.
   function placePerf(tk) {
     if (!tk || !tk.classList.contains("has-roman")) return;
@@ -203,7 +203,7 @@
     if (S.diff === "vhard" || S.diff === "extra") p = p.filter(c => c.pts >= 3);
     return p;
   }
-  // Language decks (Hindi, Telugu, Spanish, Gujarati...) are any pack whose lang isn't English
+  // Language decks (Hindi, Telugu, Kannada, Spanish, Gujarati...) are any pack whose lang isn't English
   const isLangCard = c => !!c.lang && c.lang !== "en";
   const chosenPacks = () => S.cats.map(id => CAT[id]).filter(c => c && !c.extraOnly);
   const pool = () => hiOnly() ? chosenCards() : mainPool().concat(deepCards());   // language-only tops up with easier cards from those packs
@@ -213,7 +213,7 @@
   // Only language decks picked: no English cards at all (Deep Cuts are English)
   const hiOnly = () => chosenPacks().length > 0 && chosenPacks().every(c => c.lang !== "en");
   const langNames = () => chosenPacks().filter(c => c.lang !== "en").map(c => LANG_NAME[c.lang] || c.label);
-  const LANG_NAME = { hi: "Hindi", te: "Telugu", es: "Spanish", gu: "Gujarati" };
+  const LANG_NAME = { hi: "Hindi", te: "Telugu", kn: "Kannada", es: "Spanish", gu: "Gujarati" };
   const langCls = c => isLangCard(c) ? `lang-x lang-${c.lang}${c.roman ? " has-roman" : ""}` : "";
 
   // How many times each card has been dealt on this device, so we can deal the least-played first
